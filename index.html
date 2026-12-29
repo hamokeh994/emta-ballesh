@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>إيمت لازم بلّش؟</title>
+<meta name="description" content="بيحسبلك بالعكس من الموعد: أي ساعة لازم تبلّش تجهّز وأي ساعة تطلع من البيت.">
+<meta name="theme-color" content="#2f5d62">
+<meta name="apple-mobile-web-app-title" content="إيمت بلّش؟">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e7,#10262a);--ink:light-dark(#17282a,#f6f1e7);--soft:light-dark(#50605f,#b4c6c4);--card:light-dark(#fffdf8,#1a373b);--line:light-dark(#8a9692,#587a7c);--petrol:#2f5d62;--rust:#b5472a;--mustard:#d9a441;--cream:#f6f1e7}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 Cairo,Tahoma,sans-serif;overflow-x:clip}
+.band{padding:24px max(5vw,16px)}.in{max-width:820px;margin:auto}
+h1,h2,p{margin:0}h2{font-size:22px;font-weight:900;line-height:1.3}
+button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--card);font-weight:700}
+:focus-visible{outline:3px solid var(--mustard);outline-offset:2px}
+.n{font-family:'JetBrains Mono',monospace;font-weight:700;direction:ltr;unicode-bidi:isolate;display:inline-block}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="cab" viewBox="0 0 76 86"><path d="M76 69H4V48l12-6 9-24h43v51z" fill="#b5472a"/><path d="M56 18h12v51H56z" fill="#8d3520"/><path d="M29 24h20v18H22z" fill="#cfe5e4"/><path d="M4 52h8v6H4z" fill="#ffd27a"/><path d="M0 64h76v7H0z" fill="#142c2f"/><g fill="#142c2f"><circle cx="19" cy="74" r="12"/><circle cx="60" cy="74" r="12"/></g><g fill="#f6f1e7"><circle cx="19" cy="74" r="5"/><circle cx="60" cy="74" r="5"/></g></symbol></svg>
+<style>
+.hero{background:var(--petrol);color:var(--cream);padding-bottom:0;padding-top:calc(24px + env(safe-area-inset-top))}
+.hero h1{font-size:24px;font-weight:900;line-height:1.3}
+.res{display:flex;flex-wrap:wrap;gap:4px 36px;align-items:end;margin-top:12px}
+.res small{display:block;font-size:16px;font-weight:700}
+#start{font-size:clamp(68px,20vw,120px);line-height:1;color:#ffd27a}
+#leave{font-size:36px;line-height:1.3}
+#left{margin-top:8px;font-weight:700;min-height:26px}
+#left.late{background:var(--rust);padding:8px 12px;border-radius:6px}
+.train{display:flex;align-items:end;margin-top:22px;height:86px}
+.boxes{flex:1;display:flex;gap:3px;height:64px;margin-bottom:17px;border-bottom:5px solid #142c2f}
+.boxes span{flex-basis:0;min-width:16px;display:grid;place-items:center;overflow:hidden;font-size:14px;border-radius:2px 2px 0 0;background-image:repeating-linear-gradient(90deg,#0002 0 3px,#0000 3px 9px);transition:flex-grow .25s}
+.train svg{flex:none;width:76px;height:86px}
+.road{height:12px;background:#142c2f;margin-inline:calc(-1*max(5vw,16px))}
+.c0{background-color:var(--rust);color:#fff}.c1{background-color:var(--mustard);color:#17282a}.c2{background-color:var(--cream);color:#17282a}.c3{background-color:#8fbcb8;color:#17282a}
+</style>
+<header class="band hero"><div class="in">
+<h1>إيمت لازم بلّش؟</h1>
+<div class="res" aria-live="polite">
+<div><small id="startL">لازم تبلّش الساعة</small><span class="n" id="start"></span></div>
+<div id="leaveW"><small>وتطلع من البيت</small><span class="n" id="leave"></span></div>
+</div>
+<p id="left"></p>
+<div class="train" aria-hidden="true"><div class="boxes" id="boxes"></div>
+<svg viewBox="0 0 76 86"><use href="#cab"/></svg></div>
+<div class="road"></div>
+</div></header>
+
+<style>
+.when{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:16px}
+label b,.lb{display:block;margin-bottom:4px;font-weight:700}
+#time{width:100%;height:52px;padding:0 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);font:700 17px 'JetBrains Mono',monospace;direction:ltr;text-align:center}
+.seg{display:flex;gap:6px}.seg button{flex:1;height:52px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chips button{padding:0 16px}
+[aria-pressed=true]{background:var(--petrol)!important;color:var(--cream)!important;border-color:var(--petrol)}
+:root[data-theme=dark] [aria-pressed=true]{background:var(--mustard)!important;color:#17282a!important}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) [aria-pressed=true]{background:var(--mustard)!important;color:#17282a!important}}
+</style>
+<main>
+<style>
+.act{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.act button,.act a{min-height:56px;border-radius:6px;padding:8px;font-weight:700;display:grid;place-items:center;text-align:center;line-height:1.3;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
+.act #live{background:var(--rust);color:#fff;border:0}.act button:disabled{opacity:.45;cursor:default}
+#alarmN{font-size:14px}
+@media(max-width:520px){.act{grid-template-columns:repeat(2,minmax(0,1fr))}.act #live{grid-column:1/-1}}
+</style>
+<section class="band" style="padding-bottom:4px"><div class="in">
+<div class="act"><button type="button" id="live">بلّشت أجهّز</button><button type="button" id="alarm">شغّل المنبّه</button><a id="cal" target="_blank" rel="noopener">ذكّرني بالتقويم</a></div>
+<p class="hint" id="alarmN"></p>
+</div></section>
+<section class="band"><div class="in">
+<h2>شو عندك؟</h2>
+<div id="mine" hidden><p class="hint">روتيني</p><div class="chips" id="mineC"></div><p class="hint">جاهزين</p></div>
+<div class="chips" id="presets"></div>
+<div class="when">
+<label for="time"><b>ساعة الموعد</b><input type="time" id="time" required></label>
+<div><span class="lb">أي يوم؟</span><div class="seg"><button id="d0" type="button">اليوم</button><button id="d1" type="button">بكرا</button></div></div>
+</div>
+</div></section>
+
+<style>
+#list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+#list li{display:grid;grid-template-columns:78px minmax(0,1fr) auto;background:var(--card);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.at{display:grid;place-items:center;font-size:19px;background-image:repeating-linear-gradient(90deg,#0001 0 3px,#0000 3px 9px)}
+#list input{border:0;background:none;height:56px;width:100%}
+.nm{padding:0 12px;font-weight:700}
+.ctl{display:flex;align-items:center;gap:2px;padding-inline-end:4px}
+.ctl button{width:44px;border:0;background:none;font-size:20px;padding:0}
+.ctl label{display:flex;align-items:center;font-size:14px;color:var(--soft)}
+#list .mn{width:46px;text-align:center;font:700 17px 'JetBrains Mono',monospace;color:var(--ink);padding:0;appearance:textfield;-moz-appearance:textfield}
+.mn::-webkit-inner-spin-button{appearance:none}
+@media(max-width:620px){#list li{grid-template-columns:78px minmax(0,1fr)}.at{grid-row:span 2}#list .nm{height:46px}.ctl{border-top:1px solid color-mix(in srgb,var(--line) 40%,transparent);justify-content:space-between}.ctl button{width:40px}}
+.end{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px;padding:12px 16px;border-radius:6px;background:var(--petrol);color:var(--cream);font-weight:700}
+.end .n{font-size:22px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.row button{padding:0 18px}
+.hint{color:var(--soft);margin-top:4px}
+</style>
+<section class="band" style="padding-top:4px"><div class="in">
+<h2>شو وراك قبل الموعد؟</h2>
+<p class="hint">الأوقات تقديرية، عدّلها على قياسك.</p>
+<ol id="list"></ol>
+<div class="end"><span>الموعد</span><span class="n" id="evt"></span></div>
+<div class="row"><button type="button" id="add">+ زيد خطوة</button><button type="button" id="undo" hidden>رجّع اللي حذفته</button></div>
+<style>#rform{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;align-items:end}#rform label{flex:1 1 200px}#rn{width:100%;height:48px;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:0 12px}#rform button{padding:0 18px;min-height:48px}</style>
+<form id="rform"><label for="rn"><b>احفظ هالخطوات كروتين إلك</b><input id="rn" maxlength="24" placeholder="مثلاً: دوام الصبح" autocomplete="off"></label><button type="submit">احفظ</button><button type="button" id="rdel" hidden>احذف هالروتين</button></form>
+<p class="hint" id="rmsg" aria-live="polite"></p>
+</div></section>
+
+<style>
+.share{background:var(--mustard);color:#17282a}
+.tic{background:#f6f1e7;border-radius:8px;padding:20px;margin-top:14px;white-space:pre-line;font-size:18px;font-weight:700;line-height:1.8}
+.share button{background:#17282a;color:#f6f1e7;border:0;min-height:52px;padding:0 24px;margin-top:12px}
+.why{display:grid;gap:6px}.why .n{font-size:20px;justify-self:start}
+footer{color:var(--soft);font-size:14px;margin-top:20px;padding-bottom:env(safe-area-inset-bottom)}
+.inst{background:var(--petrol);color:var(--cream)}.inst button,.inst a{background:var(--mustard);color:#17282a;border:0;min-height:52px;padding:0 24px;margin-top:12px}.inst a{display:inline-grid;place-items:center;border-radius:6px;font-weight:700;text-decoration:none}
+</style>
+<section class="band share"><div class="in">
+<h2>ابعتها لرفيقك اللي دايماً بيتأخر</h2>
+<div class="tic" id="msg"></div>
+<button type="button" id="copy">انسخ الرسالة</button> <button type="button" id="story">بطاقة للستوري</button>
+</div></section>
+
+<section class="band inst" id="inst" hidden><div class="in">
+<h2>خلّيه تطبيق عموبايلك</h2>
+<p id="instT"></p>
+<button type="button" id="instB" hidden>نزّل التطبيق</button>
+<a id="instA" href="emta-ballesh.apk" download hidden>نزّل تطبيق الأندرويد</a>
+</div></section>
+
+<section class="band"><div class="in why">
+<h2>من وين إجت الفكرة؟</h2>
+<p>شركات الشحن ما بتسأل «إيمت منطلع؟». بتبلّش من ساعة التسليم وبترجع لورا خطوة خطوة، لحتى تعرف إيمت لازم تبلّش تحضّر البضاعة. هالطريقة اسمها:</p>
+<span class="n">Backward Scheduling</span>
+<footer>أداة مجانية من <bdi dir="ltr">hekmat_logistics</bdi>. أرقامك وروتينك بيضلوا على جهازك.</footer>
+</div></section>
+</main>
+
+
+<style>
+dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--petrol);color:var(--cream);text-align:center;overflow:auto}
+dialog button{border:0;min-height:52px;padding:0 20px}
+.mid{min-height:100%;max-width:520px;margin:auto;padding:24px 20px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.mid[hidden]{display:none}
+.main{background:var(--mustard)!important;color:#17282a;font-size:20px;min-height:64px!important}
+.gh{background:#0003;color:var(--cream)}.gh:disabled{opacity:.4}
+#gN{font-size:32px}#gT{font-size:clamp(76px,24vw,132px);line-height:1;color:#ffd27a;justify-self:center}#gT.over{color:#ffb39c}
+#gS{font-weight:700;padding:10px;border-radius:6px;background:#0003}#gS.late{background:var(--rust)}
+#gB{display:flex;gap:3px;height:22px}#gB i{flex-basis:0;min-width:8px;background:#0004;border-radius:2px}#gB .ok{background:#8fbcb8}#gB .now{background:var(--mustard)}
+.two{display:flex;gap:8px}.two button{flex:1}
+#eL{list-style:none;margin:0;padding:0;text-align:start;display:grid;gap:12px}#eL div{display:flex;align-items:center;gap:8px;font-size:14px}#eL i{height:12px;border-radius:2px;flex:none}#eL span{white-space:nowrap}.pl{background:#8fbcb8}.le{background:var(--cream)}.mo{background:var(--mustard)}
+#ring{background:var(--rust)}#ringT{font-size:44px}
+#card{cursor:pointer}.st{height:100%;max-width:calc(100vh*9/16);margin:auto;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:12vh 0 0;position:relative;overflow:hidden}
+.st h2{font-size:26px}.st .big{font-size:min(27vw,15vh);line-height:1;color:#ffd27a}.st .sm{font-size:30px}.st .pair{display:flex;justify-content:center;gap:36px}.st .train{margin:4vh 24px 0}.st .road{margin:-18px 0 0}.st footer{color:var(--cream);font-size:18px;font-weight:700;padding-bottom:12vh}
+#sH{position:absolute;top:calc(12px + env(safe-area-inset-top));inset-inline:16px;font-size:14px;transition:opacity .6s}
+</style>
+<dialog id="go" aria-label="وضع التجهيز">
+<div class="mid" id="goRun"><h2 id="gN"></h2><p id="gL"></p><span class="n" id="gT"></span><p id="gS"></p><div id="gB" aria-hidden="true"></div><p id="gX"></p><button type="button" class="main" id="gNext"></button><div class="two"><button type="button" class="gh" id="gBack">الخطوة اللي قبل</button><button type="button" class="gh" id="gHide">ارجع للصفحة</button></div><button type="button" class="gh" id="gStop">وقّف التجهيز</button></div>
+<div class="mid" id="goEnd" hidden><h2 id="eT" style="font-size:30px"></h2><p>هي قديش أخدت كل خطوة عنجد:</p><ol id="eL"></ol><button type="button" class="main" id="eFix">عدّل خطواتي عالوقت الحقيقي</button><button type="button" class="gh" id="eOk">خلّيها متل ما هي</button></div>
+</dialog>
+<dialog id="ring" aria-label="المنبّه"><div class="mid"><h2 id="ringT"></h2><button type="button" class="main" id="hush">سكّت المنبّه</button></div></dialog>
+<dialog id="card" aria-label="بطاقة للستوري"><div class="st"><p id="sH">خود سكرين شوت، واكبس وين ما كان لترجع</p><h2>لازم بلّش الساعة</h2><div><span class="n big" id="sS"></span><p id="sP">من اليوم اللي قبله</p></div><div class="pair"><p id="sGw">بطلع<br><span class="n sm" id="sG"></span></p><p>الموعد<br><span class="n sm" id="sE"></span></p></div><div class="train" aria-hidden="true"><div class="boxes" id="sB"></div><svg viewBox="0 0 76 86"><use href="#cab"/></svg></div><div class="road"></div><footer dir="ltr">hekmat_logistics</footer></div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='start-time-v1',RK='start-time-routines-v1';
+// step: [name, minutes, kind] kind 1 = the trip (leaving home), 2 = buffer, not an action
+const P=[
+ ['موعد أو طلعة','18:00',[['لبس وتجهيز',40],['الطريق',35,1],['صفّ السيارة',10],['احتياط للمفاجآت',15,2],['توصل قبل الموعد',10,2]]],
+ ['دوام','08:00',[['فيقة وقهوة',20],['حمّام ولبس',25],['فطور',15],['الطريق',30,1],['احتياط للمفاجآت',10,2],['توصل قبل الدوام',5,2]]],
+ ['دكتور','10:00',[['لبس وتجهيز',25],['تحضير الأوراق',5],['الطريق',25,1],['احتياط للمفاجآت',10,2],['توصل قبل الموعد',10,2]]],
+ ['طيارة','14:00',[['آخر ترتيب للشنطة',30],['لبس وتجهيز',30],['الطريق للمطار',50,1],['احتياط للمفاجآت',30,2],['تكون بالمطار قبل الإقلاع',150,2]]],
+ ['عزيمة بالبيت','19:00',[['شراء الأغراض',60],['تنضيف وترتيب',45],['طبخ',120],['لبس وتجهيز',30],['احتياط للمفاجآت',20,2]]],
+ ['عرس','20:00',[['حمّام',30],['شعر وتزيين',60],['لبس',30],['الطريق',40,1],['صفّ السيارة',10],['احتياط للمفاجآت',20,2]]],
+ ['قطار','12:00',[['آخر ترتيب للشنطة',15],['لبس وتجهيز',25],['الطريق للمحطة',30,1],['احتياط للمفاجآت',15,2],['تكون عالرصيف قبل القطار',10,2]]],
+ ['سفر بالسيارة','15:00',[['لبس وفطور',40],['تحميل السيارة',30],['الطريق',240,1],['استراحات',45],['احتياط للزحمة',30,2]]],
+ ['الولاد عالمدرسة','07:45',[['تفييق الولاد',15],['لبسهم',20],['فطور',20],['الشنطة والسندويش',10],['الطريق',15,1],['احتياط للمفاجآت',10,2]]],
+ ['سحور','05:00',[['فيقة',10],['تحضير الأكل',20],['أكل',25],['مي وتفريش أسنان',10],['احتياط للمفاجآت',5,2]]]
+];
+const mk=a=>a.map(([n,m,k])=>({n,m,k:k||0}));
+let s,gone=null,rt=[],alarm=false,last=Date.now(),ac=null,ringT=0,lock=null;
+try{const r=JSON.parse(localStorage.getItem(RK));if(Array.isArray(r))rt=r}catch{}
+const p2=x=>String(x).padStart(2,'0'),hm=d=>p2(d.getHours())+':'+p2(d.getMinutes());
+const mid=k=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()+k).getTime()};
+const day=()=>Math.round((s.b-mid(0))/864e5);
+const ev=()=>{const d=new Date(s.b),[h,m]=s.t.split(':').map(Number);d.setHours(h,m,0,0);return d};
+const sum=(a=s.st)=>a.reduce((x,y)=>x+y.m,0);
+const back=(d,m)=>new Date(d-m*6e4);
+const startAt=()=>back(ev(),sum());
+function goAt(){let t=sum();for(const x of s.st){if(x.k==1)return back(ev(),t);t-=x.m}return null}
+function dur(m){const h=Math.floor(m/60),r=m%60;const H=h==1?'ساعة':h==2?'ساعتين':h<=10?h+' ساعات':h+' ساعة';const M=r==1?'دقيقة':r==2?'دقيقتين':r<=10?r+' دقايق':r+' دقيقة';return h?(r?H+' و'+M:H):M}
+function autoDay(){s.b=mid(0);if(startAt()<new Date())s.b=mid(1)}
+function load(o){s={...o,b:0,run:null};autoDay();gone=null;all()}
+const pick=i=>load({p:i,t:P[i][1],st:mk(P[i][2])});
+const pickR=i=>load({r:rt[i].n,t:rt[i].t,st:rt[i].st.map(x=>({...x}))});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}}
+const boxes=()=>s.st.map((x,i)=>x.m?`<span class="c${i%4} n" style="display:grid;flex-grow:${x.m}">${x.m}</span>`:'').join('');
+const isPrev=()=>startAt().toDateString()!=ev().toDateString();
+
+function calc(){
+ const e=ev(),now=new Date(),st=startAt(),go=goAt(),k=day();let t=sum();
+ s.st.forEach((x,i)=>{const el=$('at'+i);if(el)el.textContent=hm(back(e,t));t-=x.m});
+ $('start').textContent=hm(st);$('evt').textContent=hm(e);
+ const prev=isPrev();
+ $('startL').textContent=prev?'لازم تبلّش من اليوم اللي قبله، الساعة':'لازم تبلّش الساعة';
+ $('leaveW').hidden=!go;if(go)$('leave').textContent=hm(go);
+ [0,1].forEach(i=>$('d'+i).setAttribute('aria-pressed',k===i));
+ const L=$('left'),df=Math.round((st-now)/6e4);L.className='';
+ if(e<now){L.className='late';L.textContent='هالموعد فات وقته. إذا قصدك بكرا، اختار «بكرا».'}
+ else if(df>0)L.textContent='باقيلك '+dur(df)+' لتبلّش.';
+ else if(df==0)L.textContent='بلّش هلق!';
+ else{L.className='late';L.textContent='تأخرت '+dur(-df)+'. قصّر شي من الخطوات تحت، أو خبّرهم من هلق.'}
+ $('boxes').innerHTML=boxes();
+ $('msg').textContent='موعدنا الساعة '+hm(e)+(k==1?' بكرا':'')+'.\nلازم تبلّش تجهّز الساعة '+hm(st)+(prev?' من اليوم اللي قبله':'')+'.'+(go?'\nوتطلع من البيت الساعة '+hm(go)+'.':'')+'\nما في حجة تتأخر!';
+ const z=d=>d.toISOString().replace(/[-:]|\.\d+/g,'');
+ $('cal').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('بلّش جهّز حالك')+'&dates='+z(st)+'/'+z(e)+'&details='+encodeURIComponent((go?'لازم تطلع الساعة '+hm(go)+'\n':'')+'الموعد الساعة '+hm(e));
+ $('cal').hidden=st<=now;
+ $('live').textContent=s.run?'كمّل التجهيز':'بلّشت أجهّز';
+ $('live').disabled=!s.run&&(e<now||!acts().length);
+ $('alarm').textContent=alarm?'المنبّه شغّال ✓':'شغّل المنبّه';$('alarm').setAttribute('aria-pressed',alarm);
+ $('alarmN').textContent=!alarm?'المنبّه بيرنّ إذا الصفحة مفتوحة والشاشة شغّالة. إذا بدك تسكّر الموبايل، حطّه بالتقويم.':(st>now?'رح يرنّ الساعة '+hm(st)+(go&&go>st?' وقت تبلّش، والساعة '+hm(go)+' وقت تطلع.':'.'):go&&go>now?'رح يرنّ الساعة '+hm(go)+' وقت تطلع.':'ما ضل شي يرنّ لهالموعد.')+' خلّي الصفحة مفتوحة والشاشة شغّالة.';
+ save();
+}
+function all(){
+ $('presets').innerHTML=P.map((x,i)=>`<button type="button" data-p="${i}" aria-pressed="${s.p===i}">${x[0]}</button>`).join('');
+ $('mine').hidden=!rt.length;$('mineC').innerHTML=rt.map((x,i)=>`<button type="button" data-r="${i}" id="r${i}" aria-pressed="${s.r===x.n}"></button>`).join('');
+ rt.forEach((x,i)=>$('r'+i).textContent=x.n);
+ $('rn').value=s.r||'';$('rdel').hidden=!s.r||!rt.some(x=>x.n===s.r);$('rdel').textContent='احذف هالروتين';
+ $('time').value=s.t;
+ $('list').innerHTML=s.st.map((x,i)=>`<li><span class="at n c${i%4}" id="at${i}" style="display:grid"></span><input class="nm" id="nm${i}" data-i="${i}" maxlength="40" aria-label="اسم الخطوة" placeholder="اكتب الخطوة"><div class="ctl"><button type="button" data-a="up" data-i="${i}" aria-label="قدّم الخطوة" ${i?'':'disabled style="opacity:.25"'}>↑</button><button type="button" data-a="dec" data-i="${i}" aria-label="نقّص 5 دقايق">−</button><label><input class="mn" id="mn${i}" data-i="${i}" type="number" inputmode="numeric" min="0" max="999" value="${+x.m}" aria-label="المدة بالدقايق">د</label><button type="button" data-a="inc" data-i="${i}" aria-label="زيد 5 دقايق">+</button><button type="button" data-a="del" data-i="${i}" aria-label="احذف الخطوة">×</button></div></li>`).join('');
+ s.st.forEach((x,i)=>$('nm'+i).value=x.n);
+ $('undo').hidden=!gone;calc();
+}
+
+/* sound */
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume?.()}catch{}}
+function beep(n=3){if(!ac)return;try{for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.4;o.frequency.value=i%2?660:880;o.connect(g).connect(ac.destination);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.5,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.start(t);o.stop(t+.35)}}catch{}try{navigator.vibrate?.([300,150,300])}catch{}}
+async function awake(on){try{if(on){if(!lock||lock.released)lock=await navigator.wakeLock.request('screen')}else{await lock?.release();lock=null}}catch{}}
+function ring(txt){$('ringT').textContent=txt;$('ring').showModal();let n=0;clearInterval(ringT);beep(4);ringT=setInterval(()=>{if(++n>20)clearInterval(ringT);else beep(4)},2500)}
+$('ring').addEventListener('close',()=>clearInterval(ringT));
+$('hush').onclick=()=>$('ring').close();
+$('alarm').onclick=()=>{alarm=!alarm;if(alarm){audio();beep(2);awake(true)}else if(!s.run)awake(false);calc()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(alarm||s?.run)awake(true);tick()}});
+
+/* live mode: walk through the real actions, buffers only count as slack */
+const acts=()=>s.st.filter(x=>x.k!=2&&x.m>0);
+$('live').onclick=()=>{audio();awake(true);if(!s.run)s.run={i:0,t:Date.now(),log:[],st:acts().map(x=>({...x})),e:ev().getTime(),rang:false};$('go').showModal();live();save()};
+function live(){
+ const r=s.run;if(!r)return;
+ const done=r.i>=r.st.length;$('goRun').hidden=done;$('goEnd').hidden=!done;
+ if(done)return;
+ const c=r.st[r.i],el=(Date.now()-r.t)/6e4,rem=c.m-el,a=Math.floor(Math.abs(rem)*60+(rem<0?0:.99));
+ $('gN').textContent=c.n||'خطوة بلا اسم';
+ $('gT').textContent=(rem<0?'+':'')+Math.floor(a/60)+':'+p2(a%60);$('gT').classList.toggle('over',rem<0);
+ $('gL').textContent=rem<0?'زيادة عن الوقت المحدد':'باقي لهالخطوة';
+ const rest=Math.max(0,rem)+sum(r.st.slice(r.i+1)),slack=(r.e-Date.now())/6e4-rest,plan=sum()-sum(acts()),late=Math.round(plan-slack),S=$('gS');
+ S.className='';
+ if(slack<=-.5){S.className='late';S.textContent='هيك رح توصل متأخر '+dur(Math.round(-slack))+' عن الموعد.'}
+ else if(late>=1)S.textContent='متأخر '+dur(late)+' عن الخطة، بس لسا بتلحق.';
+ else if(late<=-1)S.textContent='سابق الخطة بـ '+dur(-late)+'. ممتاز!';
+ else S.textContent='إنت عالوقت تمام.';
+ const nx=r.st[r.i+1];$('gX').textContent=nx?'بعدها: '+(nx.n||'خطوة بلا اسم')+' ('+dur(nx.m)+')':'هي آخر خطوة.';
+ $('gB').innerHTML=r.st.map((x,i)=>`<i class="${i<r.i?'ok':i==r.i?'now':''}" style="flex-grow:${x.m}"></i>`).join('');
+ $('gBack').disabled=!r.i;$('gNext').textContent=nx?'خلصت، اللي بعدها':'خلصت، وصلت';
+ if(rem<=0&&!r.rang){r.rang=true;beep(3);save()}
+}
+$('gNext').onclick=()=>{const r=s.run;r.log.push({t:r.t,m:(Date.now()-r.t)/6e4});r.i++;r.t=Date.now();r.rang=false;if(r.i>=r.st.length)finish();live();save()};
+$('gBack').onclick=()=>{const r=s.run,p=r.log.pop();if(p){r.i--;r.t=p.t;live();save()}};
+$('gHide').onclick=()=>$('go').close();
+$('gStop').onclick=()=>stop();
+function stop(){s.run=null;if(!alarm)awake(false);$('go').close();calc()}
+$('go').addEventListener('close',calc);
+const real=m=>Math.max(1,Math.round(m));
+function finish(){
+ const r=s.run,df=Math.round((r.e-Date.now())/6e4);
+ $('eT').textContent=df>0?'خلصت قبل الموعد بـ '+dur(df):df==0?'خلصت عالدقيقة!':'خلصت بعد الموعد بـ '+dur(-df);
+ const mx=Math.max(...r.st.map((x,i)=>Math.max(x.m,real(r.log[i].m))));
+ $('eL').innerHTML=r.st.map((x,i)=>{const m=real(r.log[i].m);return `<li><b id="en${i}"></b><div><i class="pl" style="width:${x.m/mx*68}%"></i><span>حسبت ${dur(x.m)}</span></div><div><i class="${m>x.m?'mo':'le'}" style="width:${m/mx*68}%"></i><span>أخدت ${dur(m)}</span></div></li>`}).join('');
+ r.st.forEach((x,i)=>$('en'+i).textContent=x.n||'خطوة بلا اسم');
+}
+$('eFix').onclick=()=>{const r=s.run;let j=0;s.st.forEach(x=>{if(x.k!=2&&x.m>0&&r.log[j])x.m=real(r.log[j++].m)});const q=rt.find(x=>x.n===s.r);if(q){q.st=s.st.map(x=>({...x}));keep()}s.run=null;$('go').close();awake(alarm);all()};
+$('eOk').onclick=()=>stop();
+
+/* routines */
+function keep(){try{localStorage.setItem(RK,JSON.stringify(rt));return true}catch{return false}}
+$('rform').onsubmit=e=>{e.preventDefault();const n=$('rn').value.trim();if(!n){$('rn').focus();return}
+ const o={n,t:s.t,st:s.st.map(x=>({...x}))},i=rt.findIndex(x=>x.n===n);if(i<0)rt.push(o);else rt[i]=o;
+ const ok=keep();s.r=n;delete s.p;all();$('rmsg').textContent=ok?'انحفظ «'+n+'». بتلاقيه فوق بـ «روتيني».':'متصفحك ما بيسمح بالحفظ، بيضل بس لحتى تسكّر الصفحة.'};
+$('rdel').onclick=()=>{const b=$('rdel');if(b.textContent!='متأكد؟ اكبس كمان مرة'){b.textContent='متأكد؟ اكبس كمان مرة';return}rt=rt.filter(x=>x.n!==s.r);keep();$('rmsg').textContent='انحذف.';delete s.r;all()};
+$('mineC').onclick=e=>{const b=e.target.closest('button');if(b)pickR(+b.dataset.r)};
+
+/* story card */
+$('story').onclick=()=>{const g=goAt();$('sS').textContent=hm(startAt());$('sE').textContent=hm(ev());$('sG').textContent=g?hm(g):'';$('sGw').hidden=!g;$('sP').hidden=!isPrev();$('sB').innerHTML=boxes();$('card').showModal();const h=$('sH');h.style.opacity=1;setTimeout(()=>h.style.opacity=0,3000)};
+$('card').onclick=()=>$('card').close();
+
+/* editing */
+$('presets').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.p)};
+$('time').oninput=e=>{if(e.target.value){s.t=e.target.value;calc()}};
+[0,1].forEach(i=>$('d'+i).onclick=()=>{s.b=mid(i);calc()});
+$('list').oninput=e=>{const i=+e.target.dataset.i;if(e.target.classList.contains('nm'))s.st[i].n=e.target.value;else s.st[i].m=Math.min(999,Math.max(0,Math.round(+e.target.value)||0));calc()};
+$('list').onchange=e=>{if(e.target.classList.contains('mn'))e.target.value=s.st[+e.target.dataset.i].m};
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,a=b.dataset.a,x=s.st[i];
+ if(a=='inc'||a=='dec'){x.m=Math.min(999,Math.max(0,x.m+(a=='inc'?5:-5)));$('mn'+i).value=x.m;calc()}
+ if(a=='del'){gone={i,x};s.st.splice(i,1);all();$('undo').focus()}
+ if(a=='up'&&i){s.st.splice(i-1,0,s.st.splice(i,1)[0]);all()}};
+$('add').onclick=()=>{s.st.unshift({n:'',m:10,k:0});all();$('nm0').focus()};
+$('undo').onclick=()=>{if(gone){s.st.splice(gone.i,0,gone.x);gone=null;all()}};
+$('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText($('msg').textContent);b.textContent='انتسخت ✓'}catch{const r=document.createRange();r.selectNodeContents($('msg'));const q=getSelection();q.removeAllRanges();q.addRange(r);b.textContent='النص محدّد، انسخه من عندك'}setTimeout(()=>b.textContent='انسخ الرسالة',2500)};
+
+let lastMin=0;
+function tick(){
+ const now=Date.now();
+ if(alarm&&!s.run){const hit=d=>d&&d>last&&d<=now,g=goAt(),st=startAt();
+  if(hit(g)&&+g!=+st)ring('لازم تطلع من البيت هلق!');else if(hit(st))ring('بلّش جهّز حالك هلق!')}
+ last=now;if($('go').open)live();
+ const m=Math.floor(now/6e4);if(m!=lastMin){lastMin=m;calc()}
+}
+const boot=d=>{let v=d&&d.s,fresh=!v;if(!v)try{v=JSON.parse(localStorage.getItem(KEY))}catch{}
+ if(v&&Array.isArray(v.st)&&/^\d\d:\d\d$/.test(v.t)){s=v;
+  s.st.forEach(x=>{x.m=+x.m||0;if(x.k==null)x.k=x.g?1:/^(احتياط|توصل قبل|تكون )/.test(x.n)?2:0;delete x.g});
+  if(s.run&&Date.now()-s.run.e>216e5)s.run=null;
+  if(!s.b||(fresh&&!s.run&&ev()<new Date()))autoDay();
+  if(s.run&&s.run.i>=s.run.st.length)finish();all()}else pick(0)};
+const h=window.claude?.hot;h?.snapshot?.(()=>({s}));
+boot(h?.data);h?.ready?.(d=>{if(d&&d.s)boot(d)});
+setInterval(tick,1000);
+}
+</script>
+<script>
+{ /* install + offline */
+const $=i=>document.getElementById(i),ua=navigator.userAgent;
+const inApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+const droid=/Android/.test(ua);
+let ask=null;
+if(!inApp&&ios){$('instT').textContent=/Instagram|FBAN|FBAV/.test(ua)?'افتح الرابط بسفاري أول، وبعدها اكبس زر المشاركة واختار «إضافة إلى الشاشة الرئيسية».':'اكبس زر المشاركة بالمتصفح، واختار «إضافة إلى الشاشة الرئيسية».';$('inst').hidden=false}
+else if(!inApp&&droid){$('instT').textContent=/Instagram|FBAN|FBAV/.test(ua)?'افتح الرابط بكروم أول، وبعدها نزّل التطبيق من هون.':'نزّل تطبيق الأندرويد: منبّهه بيرنّ حتى وهو مسكّر والموبايل مقفول. بدّه أندرويد 10 أو أحدث.';$('instA').hidden=false;$('inst').hidden=false}
+addEventListener('beforeinstallprompt',e=>{if(droid)return;e.preventDefault();ask=e;$('instT').textContent='بيفتح لحاله متل أي تطبيق، وبيشتغل بلا نت.';$('instB').hidden=false;$('inst').hidden=false});
+$('instB').onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;$('inst').hidden=true};
+addEventListener('appinstalled',()=>$('inst').hidden=true);
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
